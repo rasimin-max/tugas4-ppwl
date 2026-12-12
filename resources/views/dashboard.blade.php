@@ -56,17 +56,15 @@
                 @forelse ($students as $student)
                     <tr>
                         <td>{{ $loop->iteration }}</td>
-                        <td class="activity-name">{{ $student['name'] }}</td>
-                        <td>{{ $student['nim'] }}</td>
-                        <td>{{ $student['program'] }}</td>
+                        <td class="activity-name">
+                            <a href="{{ route('mahasiswa.show', $student) }}">{{ $student->nama }}</a>
+                        </td>
+                        <td>{{ $student->nim }}</td>
+                        <td>{{ $student->programStudi?->nama ?? '-' }}</td>
                         <td>
-                            @if ($student['status'] === 'Aktif')
-                                <x-badge variant="success">Aktif</x-badge>
-                            @elseif ($student['status'] === 'Cuti')
-                                <x-badge variant="warning">Cuti</x-badge>
-                            @else
-                                <x-badge variant="danger">Nonaktif</x-badge>
-                            @endif
+                            <x-badge :variant="$student->aktif ? 'success' : 'danger'">
+                                {{ $student->status_label }}
+                            </x-badge>
                         </td>
                     </tr>
                 @empty
@@ -116,5 +114,7 @@
         </x-panel>
     </div>
 
-    <p class="data-note">Data mahasiswa pada halaman ini merupakan data contoh untuk demonstrasi.</p>
+    <p class="data-note">
+        Statistik kelas periode aktif: {{ $kelasAktif }} | KRS disetujui: {{ $krsDisetujui }}.
+    </p>
 @endsection

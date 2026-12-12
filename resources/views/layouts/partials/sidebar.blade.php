@@ -18,11 +18,31 @@
             <span>Data Mahasiswa</span>
         </a>
         <a
-            href="{{ route('dashboard') }}#laporan"
-            class="sidebar-link"
+            href="{{ route('kelas.index') }}"
+            @class(['sidebar-link', 'is-active' => request()->routeIs('kelas.*')])
+            @if (request()->routeIs('kelas.*')) aria-current="page" @endif
         >
             <span class="nav-icon" aria-hidden="true">▥</span>
-            <span>Laporan</span>
+            <span>Data Kelas</span>
+        </a>
+        <a
+            href="{{ route('laporan.mahasiswa') }}"
+            @class(['sidebar-link', 'is-active' => request()->routeIs('laporan.*')])
+            @if (request()->routeIs('laporan.*')) aria-current="page" @endif
+        >
+            <span class="nav-icon" aria-hidden="true">▥</span>
+            <span>Report Mahasiswa</span>
+        </a>
+        <a
+            href="{{ auth()->check() ? route('praktikum.auth.dashboard') : route('login') }}"
+            @class([
+                'sidebar-link',
+                'is-active' => request()->routeIs('praktikum.auth.*') || request()->routeIs('login'),
+            ])
+            @if (request()->routeIs('praktikum.auth.*') || request()->routeIs('login')) aria-current="page" @endif
+        >
+            <span class="nav-icon" aria-hidden="true">◎</span>
+            <span>Praktikum Auth</span>
         </a>
     </nav>
 

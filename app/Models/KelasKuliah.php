@@ -6,6 +6,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Builder;
 
 class KelasKuliah extends Model
 {
@@ -40,5 +41,41 @@ class KelasKuliah extends Model
     public function krsDetails(): HasMany
     {
         return $this->hasMany(KrsDetail::class);
+    }
+
+    public function scopePeriode(
+        Builder $query,
+        ?string $tahunAkademik,
+        ?string $semester,
+    ): void {
+        $query
+            ->when(
+                $tahunAkademik,
+                fn (Builder $q): Builder => $q->where('tahun_akademik', $tahunAkademik),
+            )
+            ->when(
+                $semester,
+                fn (Builder $q): Builder => $q->where('semester', $semester),
+            );
+    }
+
+    public function scopeSearch(Builder $query, ?string $keyword): void
+    {
+        $query->when($keyword, function (Builder $q, string $keyword): void {
+            $q->where(function (Builder $search) use ($keyword): void {
+                $search
+                    ->where('nama_kelas', 'like', "%{$keyword}%")
+                    ->orWhereHas(
+                        'mataKuliah',
+                        fn (Builder $mk) => $mk
+                            ->where('kode', 'like', "%{$keyword}%")
+                            ->orWhere('nama', 'like', "%{$keyword}%"),
+                    )
+                    ->orWhereHas(
+                        'dosen',
+                        fn (Builder $dosen) => $dosen->where('nama', 'like', "%{$keyword}%"),
+                    );
+            });
+        });
     }
 }

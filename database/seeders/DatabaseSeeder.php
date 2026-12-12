@@ -18,6 +18,7 @@ class DatabaseSeeder extends Seeder
         ]);
 
         $this->call([
+            PraktikumAuthSeeder::class,
             ProgramStudiSeeder::class,
             DosenSeeder::class,
             MataKuliahSeeder::class,

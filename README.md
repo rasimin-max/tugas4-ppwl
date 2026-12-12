@@ -50,3 +50,75 @@ php artisan test --filter=AcademicDatabaseTest
 
 Pengujian memakai SQLite in-memory, memeriksa relasi dan aturan penghapusan, memverifikasi seeder,
 serta membuktikan header dan detail KRS ikut rollback jika salah satu detail gagal disimpan.
+
+## Advanced Eloquent ORM
+
+Dashboard Academic Query Center sekarang menggunakan data riil:
+
+- Daftar mahasiswa mendukung pencarian, filter prodi/angkatan/status, sorting whitelist, eager loading prodi, dan pagination.
+- Detail mahasiswa memuat prodi serta riwayat KRS dan detail kelas melalui nested eager loading.
+- Halaman kelas mendukung filter periode/pencarian dan menampilkan jumlah peserta melalui `withCount`.
+- Report mahasiswa per prodi dan angkatan menggunakan Query Builder untuk agregasi lintas tabel.
+- Model mahasiswa memiliki scope reusable (`aktif`, `angkatan`, `programStudi`, `search`), accessor/mutator nama/email/identitas, dan cast boolean.
+- Penggunaan `preventLazyLoading` di development membantu menemukan akses relasi yang belum dimuat.
+
+Gunakan pagination atau chunk untuk dataset besar. Query Builder dipakai untuk laporan agregat lintas tabel,
+sedangkan Eloquent dipakai untuk query domain dan pemuatan relasi.
+
+## Praktikum Authentication & Authorization
+
+Modul praktikum tersedia melalui halaman `/login` atau menu **Praktikum Auth**.
+
+Akunku demonstrasi yang dibuat oleh `PraktikumAuthSeeder`:
+
+- Administrator: `admin@example.test` / `password`
+- Staff Akademik: `staff@example.test` / `password`
+- Mahasiswa: `user@example.test` / `password`
+
+Fitur yang diterapkan:
+
+- Login dengan `Auth::attempt`, remember-me, regenerasi session, dan logout POST dengan CSRF.
+- Middleware `auth`, `guest`, dan middleware role `role:admin,staff`.
+- Gate untuk dashboard pengguna dan laporan.
+- Policy pengumuman untuk aturan create, update, delete, dan ownership Staff.
+- Permission role-permission berbasis tabel `roles`, `permissions`, dan `permission_role`.
+- Menu yang mengikuti authorization serta proteksi server-side pada route dan controller.
+- Rate limiting lima percobaan login per menit berdasarkan email dan alamat IP.
+
+Pengujian modul:
+
+```bash
+php artisan db:seed --class=PraktikumAuthSeeder
+php artisan test --filter=PraktikumAuthTest
+```
+
+## Database Relationship
+
+- Mahasiswa memiliki satu `ProfilMahasiswa` melalui relasi `hasOne`; penghapusan mahasiswa
+  menghapus profil dengan `cascadeOnDelete`.
+- Mahasiswa memiliki satu Program Studi melalui `belongsTo`; Program Studi memiliki banyak
+  mahasiswa melalui `hasMany`. Program studi yang masih digunakan tidak dapat dihapus.
+- Mahasiswa dan Mata Kuliah terhubung melalui pivot `krs_pivot` dengan atribut
+  `tahun_akademik`, `semester`, dan `status`. Composite unique mencegah duplikasi pasangan
+  mahasiswa-mata-kuliah-periode.
+- CRUD mahasiswa menggunakan transaction untuk memperbarui mahasiswa, profil, dan pivot secara
+  bersamaan; update pivot menggunakan `sync`, sedangkan penghapusan mahasiswa melepas seluruh
+  KRS dan mengandalkan cascade pada profil/pivot.
+- Halaman detail memuat seluruh relasi dengan eager loading. Daftar mahasiswa mendukung filter
+  berdasarkan mata kuliah melalui `whereHas`.
+
+## Authentication & Authorization
+
+Praktikum login multi-role tersedia pada `/login` dan dashboard pada
+`/praktikum/auth`.
+
+Akun development:
+
+- Admin: `admin@example.test` / `password`
+- Staff: `staff@example.test` / `password`
+- Mahasiswa: `user@example.test` / `password`
+
+Implementasi mencakup `Auth::attempt`, regenerate session, logout POST dengan CSRF,
+middleware role, Gate dashboard/report, permission role dari database, dan
+`PostPolicy` untuk ownership serta hak hapus admin. Login dibatasi lima percobaan
+per menit untuk kombinasi email dan alamat IP.
